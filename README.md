@@ -33,7 +33,7 @@ The PDF in `public/` is a separate file, so replace it when the CV changes. This
 
 ## Publish it
 
-Every push to `main` builds the site and publishes it to https://yorgosel.github.io/cv-site/ (see `.github/workflows/pages.yml`). `dist/` is plain HTML, so it also works on any other static host.
+Every push to `main` builds the site and publishes it to https://yorgosel.github.io/ (see `.github/workflows/pages.yml`). `dist/` is plain HTML, so it also works on any other static host.
 
 ## CV files
 
