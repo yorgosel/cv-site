@@ -1,0 +1,156 @@
+---
+import cv from '../data/cv.json';
+import art from '../data/art.json';
+import css from '../styles/site.css?raw';
+import js from '../scripts/terminal.js?raw';
+
+// Timeline: two characters per year.
+const { from, to } = cv.timeline;
+const col = (y) => Math.round((y - from) * 2);
+const width = col(to);
+const lanes = [...cv.roles].reverse().map((r) => {
+  const a = col(r.start), b = col(r.end);
+  return { ...r, before: '·'.repeat(a), bar: (r.kind === 'quality' ? '█' : '▒').repeat(b - a), after: '·'.repeat(width - b) };
+});
+const axis = Array.from({ length: Math.ceil((to - from) / 5) }, (_, i) => String(from + i * 5).padEnd(10)).join('').slice(0, width);
+const commands = ['about', 'career', 'work', 'experience', 'skills', 'education', 'contact'];
+const now = lanes.at(-1);
+
+// Portrait layers, back to front. Only `portrait` is required in art.json.
+const layers = [[art.portraitFrame ? 'fill' : 'backdrop', art.portraitBackground], ['frame', art.portraitFrame], ['mid', art.portraitMid], ['shade', art.portraitShade], ['light', art.portrait]].filter(([, rows]) => rows);
+const cols = Math.max(...layers.flatMap(([, rows]) => rows.map((r) => r.length)));
+const portraitSize = `font-size:min(${art.fontSize}rem,calc(100cqi/${(cols * 0.6075).toFixed(1)}));line-height:${art.lineHeight}`;
+
+// Title bar icons: moon, water drop, leaf. Colours for each theme are in site.css.
+const themes = [
+  { id: 'dark', name: 'Dark', icon: 'M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z' },
+  { id: 'blue', name: 'Blue', icon: 'M12 2.5c3.6 4.2 6.5 8 6.5 11.6a6.5 6.5 0 0 1-13 0C5.500 10.500 8.400 6.700 12 2.500Z' },
+  { id: 'green', name: 'Green', icon: 'M20.500 3.500C10 3.500 4.500 7.500 4.500 13.500c0 1.300.3 2.500.8 3.500C8 12.500 11 10.300 15 9c-4 2.200-7.500 5.500-9.800 11.500l1.900.7c.5-1.300 1-2.400 1.600-3.400 7.800 1.200 12.300-4.300 11.800-14.300Z' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{`${cv.name}, ${cv.title}`}</title>
+  <meta name="description" content={cv.headline} />
+  <meta property="og:title" content={`${cv.name}, ${cv.title}`} />
+  <meta property="og:description" content={cv.headline} />
+  <meta property="og:type" content="profile" />
+  <meta name="theme-color" content="#1b3753" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script is:inline>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'blue'; } catch { document.documentElement.dataset.theme = 'blue'; }</script>
+  <style is:inline set:html={css}></style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="window">
+  <header class="top">
+  <div class="titlebar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="title" aria-hidden="true">yorgos — zsh</span>
+    <div class="themes" id="themes" role="group" aria-label="Colour theme" hidden>
+      {themes.map((t) => (
+        <button type="button" data-set={t.id} aria-label={t.name} title={t.name}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} fill-rule="evenodd" /></svg>
+        </button>
+      ))}
+    </div>
+  </div>
+  <nav aria-label="Sections"><span>Type a command below, or pick one:</span> {commands.map((c) => <a href={`#${c}`}>{c}</a>)}</nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="session">
+      <section id="about" data-cmd="about">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> about</h2>
+        <div class="fetch">
+          <div class="info">
+            <h1><span class="vh">{cv.name}</span><pre class="banner" aria-hidden="true">{art.banner.join('\n')}</pre></h1>
+            <p class="headline">{cv.headline}</p>
+            <dl>
+              <div><dt>Role</dt><dd>{cv.title}, {now.company}</dd></div>
+              <div><dt>Location</dt><dd>{cv.location}</dd></div>
+              <div><dt>Focus</dt><dd>{cv.focus}</dd></div>
+              <div><dt>Email</dt><dd><a href={`mailto:${cv.email}`}>{cv.email}</a></dd></div>
+            </dl>
+            <p>{cv.intro}</p>
+            <p><a class="button" href={cv.pdf} download>[ Download CV (PDF) ]</a></p>
+          </div>
+          <div class="portrait" role="img" aria-label={`Portrait of ${cv.name}, drawn in text characters`} style={portraitSize}>
+            {layers.map(([name, rows]) => <pre aria-hidden="true" class={name}>{rows.join('\n')}</pre>)}
+          </div>
+        </div>
+      </section>
+
+      <section id="career" data-cmd="career">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> career</h2>
+        <ul class="lanes">
+          {lanes.map((r) => (
+            <li><a href={`#${r.id}`}><span class="lane">{r.company}<span class="vh">, {r.title}, {r.dates}</span></span><span class="track" aria-hidden="true">{r.before}<b class={r.kind}>{r.bar}</b>{r.after}</span></a></li>
+          ))}
+          <li class="axis" aria-hidden="true"><span class="lane"></span><span class="track">{axis}</span></li>
+        </ul>
+        <p class="key"><span><b class="software" aria-hidden="true">▒▒</b> Software engineering</span><span><b class="quality" aria-hidden="true">██</b> Quality engineering</span></p>
+      </section>
+
+      <section id="work" data-cmd="work">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> work</h2>
+        {cv.work.map((w) => (
+          <article class="item">
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            <pre class="chart" role="img" aria-label={w.artLabel}>{w.art.join('\n')}</pre>
+            <p class="result">{w.result}</p>
+          </article>
+        ))}
+      </section>
+
+      <section id="experience" data-cmd="experience">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> experience</h2>
+        {cv.roles.map((r) => (
+          <article id={r.id}>
+            <h3>{r.company}</h3>
+            <p class="meta">{r.title}<br />{r.dates}, {r.place}</p>
+            <ul class="points">{r.points.map((p) => <li>{p}</li>)}</ul>
+          </article>
+        ))}
+      </section>
+
+      <section id="skills" data-cmd="skills">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> skills</h2>
+        <div class="trees">
+          {cv.skills.map((s) => s.initiatives ? (
+            <div class="wide">
+              <h3>{s.name}</h3>
+              <div><h4>Skills</h4><ul class="tree">{s.items.split(', ').map((i) => <li>{i}</li>)}</ul></div>
+              <div><h4>Initiatives</h4><ul class="tree">{s.initiatives.split(', ').map((i) => <li>{i}</li>)}</ul></div>
+            </div>
+          ) : <div><h3>{s.name}</h3><ul class="tree">{s.items.split(', ').map((i) => <li>{i}</li>)}</ul></div>)}
+        </div>
+      </section>
+
+      <section id="education" data-cmd="education">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> education</h2>
+        <dl class="edu">{cv.education.map((e) => <div><dt>{e.name}</dt><dd>{e.detail}</dd></div>)}</dl>
+      </section>
+
+      <section id="contact" data-cmd="contact">
+        <h2><span class="ps" aria-hidden="true">{cv.prompt}</span> contact</h2>
+        <dl>
+          <div><dt>Email</dt><dd><a href={`mailto:${cv.email}`}>{cv.email}</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href={cv.linkedin}>{cv.linkedin.replace(/^https:\/\/(www\.)?/, '')}</a></dd></div>
+          <div><dt>CV</dt><dd><a href={cv.pdf} download>Download CV (PDF)</a></dd></div>
+        </dl>
+      </section>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </main>
+  <form id="prompt" hidden>
+    <label for="cmd"><span class="ps" aria-hidden="true">{cv.prompt}</span><span class="vh">Command</span></label>
+    <input id="cmd" type="text" placeholder="type help" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+  </form>
+</div>
+<script is:inline set:html={js}></script>
+</body>
+</html>

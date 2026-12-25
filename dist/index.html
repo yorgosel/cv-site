@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Yorgos Eliopoulos, QA Technical Lead</title><meta name="description" content="I lead QA and build the test infrastructure that helps teams release with confidence."><meta property="og:title" content="Yorgos Eliopoulos, QA Technical Lead"><meta property="og:description" content="I lead QA and build the test infrastructure that helps teams release with confidence."><meta property="og:type" content="profile"><meta name="theme-color" content="#1b3753"><link rel="icon" href="favicon.svg" type="image/svg+xml"><script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'blue'; } catch { document.documentElement.dataset.theme = 'blue'; }</script><style>@font-face{font-family:Term;src:url(fonts/dejavu-mono.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Term;src:url(fonts/dejavu-mono-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--pad:clamp(1rem,3vw,2rem);--top:2.5rem;--menu:2.6rem}
+/* Themes. Blue is the default. "night" is the backdrop when the visitor's system is in dark mode. */
+:root,[data-theme=blue]{--day:#b4c8d6;--night:#07131f;--win:#10253d;--bar:#1b3753;--ink:#eaf1f6;--soft:#a3b8c9;--faint:#5d7990;--rule:#3d5d79;--teal:#66c2be;--gold:#f3c044}
+[data-theme=dark]{--day:#c4c5c9;--night:#0c0c0d;--win:#1e1e20;--bar:#323235;--ink:#f0f0f0;--soft:#adadb3;--faint:#717178;--rule:#4a4a50;--teal:#7fb4f5;--gold:#f2a65a}
+[data-theme=green]{--day:#b9cfbd;--night:#04130b;--win:#0d2a1c;--bar:#17402c;--ink:#e6f5e6;--soft:#a2c4ab;--faint:#56816a;--rule:#35614a;--teal:#6fdc8c;--gold:#e8d25c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + var(--menu) + .75rem);scroll-padding-bottom:4rem}
+body{margin:0;background:var(--day);color:var(--ink);font:.9343rem/1.6 Term,Menlo,monospace;font-variant-ligatures:none}
+@media(prefers-color-scheme:dark){body{background:var(--night)}}
+h1,h2,h3,p,ul,dl,dd,pre{margin:0;padding:0;font:inherit}
+ul{list-style:none}
+b,h3,dt,.headline,.result{font-weight:700}
+p{max-width:78ch}
+a,button{color:var(--teal);text-underline-offset:.25em}
+a:hover,button:hover{color:var(--gold)}
+button{font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:.5rem;background:var(--gold);color:var(--win);padding:.4rem .8rem;z-index:3}
+
+.window{max-width:66rem;margin:clamp(0rem,4vh,2.5rem) auto;background:var(--win);border-radius:.7rem;box-shadow:0 1.5rem 4rem #04101c73}
+/* Title bar and menu stay in view. The page shows through: lower the percentages for more transparency. */
+.top{position:sticky;top:0;z-index:2;border-radius:.7rem .7rem 0 0;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.titlebar{height:var(--top);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;padding-inline:.9rem .5rem;background:color-mix(in srgb,var(--bar) 80%,transparent);border-radius:.7rem .7rem 0 0;color:var(--soft);font-size:.82rem}
+.dots{display:flex;gap:.5rem}
+.dots i{width:.75rem;height:.75rem;border-radius:50%;background:#ff5f57}
+.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+#title{white-space:nowrap;overflow:hidden}
+.themes{grid-column:3;justify-self:end;display:flex}
+.themes button{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:.35rem;color:var(--soft)}
+.themes button:hover{color:var(--ink)}
+.themes button[aria-pressed=true]{background:var(--win);color:var(--gold)}
+.themes button:focus-visible{outline-offset:-2px}
+.themes svg{width:1.05rem;height:1.05rem;fill:currentColor}
+main{padding:1.25rem var(--pad) 0;container-type:inline-size}
+section{padding-bottom:2.75rem}
+nav{display:flex;align-items:center;gap:2ch;height:var(--menu);padding-inline:var(--pad);overflow-x:auto;scrollbar-width:none;white-space:nowrap;background:color-mix(in srgb,var(--win) 65%,transparent);border-bottom:1px solid var(--rule)}nav span{color:var(--soft)}
+main:focus-visible{outline:0}
+nav a:focus-visible{outline-offset:-1px}
+@media(max-width:62rem){nav span{display:none}}
+h2,.echo{font-weight:700;margin-bottom:1.1rem;max-width:none}
+.ps{color:var(--teal);font-weight:400}
+
+/* Cell widths land on whole or half pixels so block characters join without seams. */
+.banner{--step:1px;--cell:min(5px,round(down,100cqi/90,var(--step)));font-size:calc(var(--cell)/.60205);line-height:round(down,calc(var(--cell)*23/12),1px);margin-bottom:1.5rem}
+@media(min-resolution:2dppx){.banner{--step:.5px}}
+@media(min-resolution:3dppx){.banner{--step:.33333px}}
+.fetch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.75rem 2.25rem;align-items:center}
+.portrait{position:relative;display:grid}
+.portrait pre{grid-area:1/1}.portrait .frame{color:var(--gold)}.portrait .fill{color:var(--rule)}.portrait .backdrop{color:var(--soft);opacity:.75}
+.portrait .mid{color:var(--soft);opacity:.8}
+.portrait .shade{color:var(--teal);opacity:.7}
+/* The block cursor that types the portrait: same size as a character in the prompt. Speed is in terminal.js. */
+.portrait .cursor{position:absolute;left:0;top:0;width:.5625rem;height:1.15rem;background:var(--gold);pointer-events:none}
+.portrait .cursor.done{animation:blink 1.1s steps(1) 4 forwards}
+@keyframes blink{0%{opacity:1}50%,100%{opacity:0}}
+.info>*+*{margin-top:1.1rem}
+.headline{font-size:1.15rem;line-height:1.45}
+dl>div{display:grid;grid-template-columns:12ch minmax(0,1fr);gap:0 1ch}
+dt{color:var(--gold)}dd{overflow-wrap:anywhere}
+.edu>div{grid-template-columns:38ch minmax(0,1fr)}
+.button{font-weight:700;text-decoration:none}
+
+.lanes a{color:inherit;text-decoration:none}
+.lanes li,.lanes a{display:flex;flex-wrap:wrap}
+.lane{width:22ch}.lanes a:hover .lane{color:var(--gold);text-decoration:underline}
+.track{white-space:pre;color:var(--faint);font-size:min(1em,calc(100cqi/32.7))}
+.axis .track{color:var(--soft)}
+.software{color:var(--teal);font-weight:400}.quality{color:var(--gold);font-weight:400}
+.key{display:flex;flex-wrap:wrap;gap:0 3ch;margin-top:1rem}
+
+article+article{margin-top:1.4rem;padding-top:0}
+article+article::before{content:"────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";display:block;overflow:hidden;white-space:nowrap;color:var(--rule);margin-bottom:1.1rem}
+h3{color:var(--gold)}
+.chart{margin:.9rem 0;line-height:1.35;color:var(--teal);font-size:min(1em,calc(100cqi/25.4))}
+@media(min-width:60rem){.item{display:grid;grid-template-columns:minmax(0,1fr) 41ch;column-gap:4ch}.item::before,.item>*{grid-column:1}.item::before{grid-column:1/-1}.item .chart{grid-column:2;grid-row:2/span 3;margin:0;align-self:center}.item:first-of-type .chart{grid-row:1/span 3}.item .result{margin-top:.7rem}}
+.meta{color:var(--soft);margin-bottom:.6rem}
+.points li{padding-left:2ch;max-width:80ch}.points li::before{content:"- ";margin-left:-2ch;color:var(--teal)}
+article:target h3::after{content:" ◀";color:var(--teal)}
+.trees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,36ch),1fr));gap:1.5rem 1ch}
+/* A skill group with "initiatives" in cv.json takes two columns. */
+h4{margin:0;font:inherit;color:var(--soft)}
+.wide{display:grid;gap:0 1ch;align-content:start}.wide h3{grid-column:1/-1}.wide>div+div{margin-top:.8rem}
+@container(min-width:42rem){.wide{grid-column:span 2;grid-template-columns:1fr 1fr}.wide>div+div{margin-top:0}}
+.tree{line-height:1.25}.tree li::before{content:"├── ";color:var(--faint)}.tree li:last-child::before{content:"└── "}
+
+form{position:sticky;bottom:0;display:flex;gap:1ch;align-items:center;padding:.8rem var(--pad);background:var(--bar);border-radius:0 0 .7rem .7rem}
+form label{white-space:nowrap}
+#cmd{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;outline:0;padding:.2rem 0;caret-color:var(--gold);caret-shape:block}
+#cmd::placeholder{color:var(--soft);opacity:.75}
+form:focus-within{box-shadow:inset 0 2px var(--gold)}
+
+@media(max-width:60rem){.fetch{grid-template-columns:minmax(0,1fr)}.portrait{justify-self:start}}
+/* The window stays still and its content scrolls inside it. On phones and very short screens the page itself scrolls. */
+@media screen and (min-width:44.01rem) and (min-height:34rem){
+.window{--gap:clamp(1rem,4vh,2.5rem);position:relative;display:flex;flex-direction:column;height:calc(100vh - 2*var(--gap));height:calc(100dvh - 2*var(--gap));margin:var(--gap) auto}
+html,body{height:100%;overflow:clip}body{display:flow-root}
+.top{position:absolute;inset:0 0 auto}
+main{position:relative;flex:1;min-height:0;overflow-y:auto;padding-top:calc(var(--top) + var(--menu) + 1.25rem);scroll-behavior:smooth;scroll-padding:calc(var(--top) + var(--menu) + .75rem) 0 1rem;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+form{position:static}}
+@media not all and (min-width:44.01rem) and (min-height:34rem){.window{margin-block:0;border-radius:0}.top,.titlebar,form{border-radius:0}}
+@media(max-width:44rem){
+.lane{width:100%}.axis .lane{display:none}.lanes li{margin-bottom:.35rem}
+.edu>div{grid-template-columns:1fr;margin-bottom:.7rem}
+#cmd{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){html,main{scroll-behavior:auto}}
+@media print{:root{--win:#fff!important;--ink:#000!important;--soft:#333!important;--faint:#666!important;--rule:#999!important;--teal:#000!important;--gold:#000!important;--day:#fff!important;--night:#fff!important}.top,form,.portrait,.button{display:none}.window{box-shadow:none;margin:0}article,.trees>div{break-inside:avoid}}
+</style></head><body><a class="skip" href="#main">Skip to content</a><div class="window"><header class="top"><div class="titlebar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="title" aria-hidden="true">yorgos — zsh</span><div class="themes" id="themes" role="group" aria-label="Colour theme" hidden><button type="button" data-set="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z" fill-rule="evenodd"></path></svg></button><button type="button" data-set="blue" aria-label="Blue" title="Blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.2 6.5 8 6.5 11.6a6.5 6.5 0 0 1-13 0C5.500 10.500 8.400 6.700 12 2.500Z" fill-rule="evenodd"></path></svg></button><button type="button" data-set="green" aria-label="Green" title="Green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500C10 3.500 4.500 7.500 4.500 13.500c0 1.300.3 2.500.8 3.500C8 12.500 11 10.300 15 9c-4 2.200-7.500 5.500-9.800 11.500l1.900.7c.5-1.300 1-2.400 1.600-3.400 7.800 1.200 12.300-4.300 11.800-14.300Z" fill-rule="evenodd"></path></svg></button></div></div><nav aria-label="Sections"><span>Type a command below, or pick one:</span> <a href="#about">about</a><a href="#career">career</a><a href="#work">work</a><a href="#experience">experience</a><a href="#skills">skills</a><a href="#education">education</a><a href="#contact">contact</a></nav></header><main id="main" tabindex="-1"><div id="session"><section id="about" data-cmd="about"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> about</h2><div class="fetch"><div class="info"><h1><span class="vh">Yorgos Eliopoulos</span><pre class="banner" aria-hidden="true">██  ██ ▄████▄ █████▄ ▄█████ ▄████▄ ▄█████
+██▄▄██ ██  ██ ██  ██ ██ ▄▄▄ ██  ██ ██▄▄▄
+ ▀██▀  ██  ██ ████▀  ██ ▀██ ██  ██  ▀▀▀██
+  ██   ▀████▀ ██ ▀█▄ ▀████▀ ▀████▀ █████▀
+
+██████ ██     ██ ▄████▄ █████▄ ▄████▄ ██  ██ ██     ▄████▄ ▄█████
+██▄▄▄  ██     ██ ██  ██ ██  ██ ██  ██ ██  ██ ██     ██  ██ ██▄▄▄
+██▀▀▀  ██     ██ ██  ██ █████▀ ██  ██ ██  ██ ██     ██  ██  ▀▀▀██
+██████ ██████ ██ ▀████▀ ██     ▀████▀ ▀████▀ ██████ ▀████▀ █████▀</pre></h1><p class="headline">I lead QA and build the test infrastructure that helps teams release with confidence.</p><dl><div><dt>Role</dt><dd>QA Technical Lead, Perlego</dd></div><div><dt>Location</dt><dd>Athens, Greece. Working remotely.</dd></div><div><dt>Focus</dt><dd>Playwright, CI performance, production monitoring, AI-assisted testing</dd></div><div><dt>Email</dt><dd><a href="mailto:geliop@gmail.com">geliop@gmail.com</a></dd></div></dl><p>More than 20 years in software, from web development and running a front-end team to test automation.</p><p><a class="button" href="Yorgos_Eliopoulos_CV.pdf" download>[ Download CV (PDF) ]</a></p></div><div class="portrait" role="img" aria-label="Portrait of Yorgos Eliopoulos, drawn in text characters" style="font-size:min(0.56rem,calc(100cqi/43.1));line-height:1.2"><pre aria-hidden="true" class="backdrop">
+                         ////                 /
+                    ///////                       //
+                 ////////                            //
+              //////////                               ///
+            ///////////                                  ///
+          ////////////                                     ///
+        //////////////                                      ////
+       //////////////                                       /////
+      ///////////////                                       //////
+     ////////////////                                       ///////
+    /////////////////                                       ////////
+   //////////////////                                      //////////
+  ///////////////////                                      ///////////
+  ////////////////////                                     ///////////
+  ////////////////////                                       /////////
+ /////////////////////                                          ///////
+ //////////////////////                                          //////
+ ////////////////////////                                          ////
+ //////////////////////////                                         ///
+  ////////////////////////
+  ///////////////////////
+  //////////////////////
+   /////////////////////
+    ////////////////////
+     ////////////////////
+      ////////////////////
+       ////////////////////
+        ///////////////////
+          //////////////////
+            /////////////////
+              ////////////////
+                 //////////////
+                    ////////////
+                         ////////
+</pre><pre aria-hidden="true" class="light">
+                             8C111ii1fLCCCC008
+                           8Gf:... . ..,,,,:;i1ttf
+                         Ct1;,....     .  ..     .,;t
+                        fi;;::.                      ;L
+                       1::::;;,,::,,,..               .iL
+                      i:;;;;i1fLGGGCGCCft1i;:,,.        .;f
+                      ii1fCG08@@@@@@@@@80CLLft11;,        ,1
+                     1ifG8@@@@@8@88@@8888GCLLLft1i:       .i
+                     fL8@@@888@@@@@@@@8880CCCLtt1i:        :
+                     C088@@@@@@@@@@@@@8880CCLftt1;,        ;
+                     G8@@@@@@@@@@@@@@8@880GCftt11:.        ;
+                     C8@@@@@@88@@@@@@@@88880CLtt1;.       .
+                     G8@@8888888880GGCLLLffttttt11:.      .
+                      LLLfLLLC080Ltt1i;::::;;iii111;.     .
+                      t1iiiii1L88Gf1i;,:,..,:;;;1tt1;    .;1t
+                      Gt1ti;;iC8@8Cf1ii11iii;;itfft1i,  .:i1tffC
+                       CCLLLLC8@880000GGCCLLLCGGCftii:  ,;iitfLLL
+                         8088@@8800G08@@88088880Cfti;, .,,;itfffLLC
+                           @@@@@80CLLLG8@@@@80GLft1i;, .,,;1tfffLLCG
+                          @888@@0CLLLttfC000GCLt111i:. .:;1ttttfLLCC08
+                         88GG000Cfft11fCftfLfft1111;,..,;itfffffLLCG08
+                        0GLtft111;:,.,itt1i1111iiii;,..;1tffffffLLCG08
+                        GLt1i;;;:,...,::.,:;1t1ii;;;, .itffftffLLCCC0
+                        LLf1;i11i;::;;;:,,,:11i;:::,. ,itfffffffLCCC
+                         ff1i1t1i;:;iiiiii::;;:,.... .:1tffffffLLCC
+                          1i;ii;:...,,::,,.....      ,;1ttffffLLLC
+                           1i;iii;;ii;;;:,.         .,ittffffLLLL
+                           C1i1111i1i;:::,          .:itttfffLfL
+                            L1ii;;;:,...            .,;ft1tttf
+                             1::,....                ,tCf11t
+                              ;,..               .. ,fGCLf
+                               ;,,..           ....:L00
+                                1,,,............,;fG
+                                 t:,,...,,:,:;i
+</pre></div></div></section><section id="career" data-cmd="career"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> career</h2><ul class="lanes"><li><a href="#yr-amsterdam"><span class="lane">Y&amp;R Amsterdam<span class="vh">, Web Developer, January 2001 to September 2002</span></span><span class="track" aria-hidden="true">··<b class="software">▒▒▒▒</b>················································</span></a></li><li><a href="#omega"><span class="lane">Omega Bank<span class="vh">, Lead Web Developer, January 2003 to May 2006</span></span><span class="track" aria-hidden="true">······<b class="software">▒▒▒▒▒▒▒</b>·········································</span></a></li><li><a href="#proton"><span class="lane">Proton Bank<span class="vh">, Senior Web Developer, May 2006 to January 2009</span></span><span class="track" aria-hidden="true">·············<b class="software">▒▒▒▒▒</b>····································</span></a></li><li><a href="#zulutrade"><span class="lane">ZuluTrade<span class="vh">, Web Director, May 2009 to May 2017</span></span><span class="track" aria-hidden="true">···················<b class="software">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</b>···················</span></a></li><li><a href="#freelance-athens"><span class="lane">Freelance<span class="vh">, Software and Systems Engineer, May 2017 to May 2020</span></span><span class="track" aria-hidden="true">···································<b class="software">▒▒▒▒▒▒</b>·············</span></a></li><li><a href="#payever"><span class="lane">Payever<span class="vh">, Quality Assurance Software Engineer, May 2020 to June 2021</span></span><span class="track" aria-hidden="true">·········································<b class="quality">██</b>···········</span></a></li><li><a href="#perlego"><span class="lane">Perlego<span class="vh">, QA Technical Lead, June 2021 to present</span></span><span class="track" aria-hidden="true">···········································<b class="quality">███████████</b></span></a></li><li class="axis" aria-hidden="true"><span class="lane"></span><span class="track">2000      2005      2010      2015      2020      2025</span></li></ul><p class="key"><span><b class="software" aria-hidden="true">▒▒</b> Software engineering</span><span><b class="quality" aria-hidden="true">██</b> Quality engineering</span></p></section><section id="work" data-cmd="work"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> work</h2><article class="item"><h3>One testing standard for four front ends</h3><p>Perlego has four front-end codebases, each with its own E2E suite. I wrote a shared Playwright architecture standard, now proposed for all of them, and built the reference suite that shows it working.</p><pre class="chart" role="img" aria-label="Pages covered went from 1 to 5">before  ██           1 page
+after   ██████████   5 pages</pre><p class="result">Coverage in the reference suite grew from 1 page to 5, with 81 of 81 tests passing in repeated parallel runs.</p></article><article class="item"><h3>From six CI runners to two</h3><p>I led the pilot that moved a Cypress suite to Playwright, restoring tests that had been skipped or flaky. I then analysed 400 pull-request runs and 150 releases to find where the pipeline loses time.</p><pre class="chart" role="img" aria-label="CI runners went from 6 to 2">before  ■ ■ ■ ■ ■ ■  6 runners
+after   ■ ■          2 runners</pre><p class="result">The migrated suite runs on 2 runners instead of 6. The analysis identified savings of about 110 runner hours a month.</p></article><article class="item"><h3>A delayed release, tested in a day</h3><p>A major content-access release had been waiting for months. I led web QA: test plan, test data, execution and the report the release decision was based on.</p><pre class="chart" role="img" aria-label="43 access checks in one day">access  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪
+        ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪  43 checks</pre><p class="result">43 access checks plus regression and mobile web testing in one day. It shipped the next morning.</p></article><article class="item"><h3>Production checks, managed as code</h3><p>I run the Better Stack health checks that watch Perlego from the EU and US. I moved them out of a web console and into a repository, deployed through CI.</p><pre class="chart" role="img" aria-label="One repository deploys through CI to checks in the EU and the US">repository ──▶ CI ──┬──▶ EU checks
+                    └──▶ US checks</pre><p class="result">Every check is versioned, and the same code runs in both regions.</p></article></section><section id="experience" data-cmd="experience"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> experience</h2><article id="perlego"><h3>Perlego</h3><p class="meta">QA Technical Lead<br>June 2021 to present, Remote</p><ul class="points"><li>Lead web QA for major releases, from test plan to release report.</li><li>Wrote the Playwright E2E architecture standard and built its reference suite.</li><li>Planned and ran end-to-end QA for the OverDrive partner integration, across 30 scenarios.</li><li>Test SSO, LMS and B2B sign-up flows.</li><li>Ran automated checks across 1.1 million books, and later turned a backlog of 1,400+ book issues into a prioritised queue using an AI triage agent.</li><li>Design QA agents that turn tickets into test plans and E2E tests, with human approval of every agent fix.</li></ul></article><article id="payever"><h3>Payever</h3><p class="meta">Quality Assurance Software Engineer<br>May 2020 to June 2021, Hamburg, Germany (remote)</p><ul class="points"><li>Developed automated tests in Node.js, TypeScript, Mocha, Chai and Selenium, delivering code daily to the CI/CD pipeline.</li><li>Maintained the application&#39;s core E2E test modules.</li></ul></article><article id="freelance-athens"><h3>Freelance</h3><p class="meta">Software and Systems Engineer<br>May 2017 to May 2020, Athens, Greece (remote)</p><ul class="points"><li>Developed websites and mobile apps.</li><li>Maintained server farms and medium-sized infrastructure projects.</li></ul></article><article id="zulutrade"><h3>ZuluTrade</h3><p class="meta">Web Director<br>May 2009 to May 2017, Athens, Greece</p><ul class="points"><li>Built and managed the front-end team for a forex trading platform.</li><li>Worked across a Microsoft and open-source stack: .NET, MySQL, Java APIs and nginx.</li></ul></article><article id="proton"><h3>Proton Bank</h3><p class="meta">Senior Web Developer<br>May 2006 to January 2009, Athens, Greece</p><ul class="points"><li>Developed an operational and reporting web application linking SQL Server and .NET with the AS/400 core banking system.</li></ul></article><article id="omega"><h3>Omega Bank</h3><p class="meta">Lead Web Developer<br>January 2003 to May 2006, Athens, Greece</p><ul class="points"><li>Led a small team of web developers building interfaces and APIs between the IBM mainframe banking application and .NET front-desk apps.</li></ul></article><article id="yr-amsterdam"><h3>Y&amp;R Amsterdam</h3><p class="meta">Web Developer<br>January 2001 to September 2002, Amsterdam, Netherlands</p><ul class="points"><li>Built Ericsson&#39;s partner web application, with a full product catalogue, search engine and media storage for sales and marketing.</li></ul></article></section><section id="skills" data-cmd="skills"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> skills</h2><div class="trees"><div><h3>Test automation</h3><ul class="tree"><li>Playwright</li><li>Selenium WebDriver</li><li>WebdriverIO</li><li>Cypress</li><li>Mocha</li><li>Chai</li><li>BDD</li><li>API testing</li></ul></div><div><h3>CI and monitoring</h3><ul class="tree"><li>CI/CD pipelines</li><li>GitHub Actions</li><li>Bitrise</li><li>AWS</li><li>Better Stack</li><li>Sentry</li><li>monitoring as code</li><li>E2E failure reporting</li><li>CI performance analysis</li></ul></div><div><h3>Languages and data</h3><ul class="tree"><li>TypeScript</li><li>JavaScript</li><li>Node.js</li><li>C#</li><li>.NET</li><li>SQL</li><li>SQL Server</li><li>MySQL</li><li>REST</li></ul></div><div><h3>AI-assisted QA</h3><ul class="tree"><li>Tembo</li><li>Claude Code</li><li>Playwright agents</li><li>MCP servers</li><li>agent skills</li><li>test-healing agents</li><li>AI bug triage</li><li>agent guardrails and evaluation</li></ul></div><div class="wide"><h3>Leadership</h3><div><h4>Skills</h4><ul class="tree"><li>QA strategy</li><li>test standards</li><li>release QA</li><li>team management</li><li>cross-team coordination</li><li>data-led prioritisation</li><li>stakeholder reporting</li><li>root-cause analysis</li></ul></div><div><h4>Initiatives</h4><ul class="tree"><li>Playwright E2E standard</li><li>Cypress to Playwright pilot</li><li>QA agents with human approval</li><li>weekly E2E failure report</li><li>production monitoring as code</li><li>CI time and cost review</li><li>book issue triage at scale</li><li>AI incident triage proposal</li></ul></div></div></div></section><section id="education" data-cmd="education"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> education</h2><dl class="edu"><div><dt>MSc Data Communications</dt><dd>Brunel University, UK, 2007 to 2008, Distinction</dd></div><div><dt>Microsoft Certified Systems Engineer</dt><dd>Microsoft, 2000</dd></div><div><dt>BSc Computer Science</dt><dd>University of Bradford, UK, 1995</dd></div></dl></section><section id="contact" data-cmd="contact"><h2><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span> contact</h2><dl><div><dt>Email</dt><dd><a href="mailto:geliop@gmail.com">geliop@gmail.com</a></dd></div><div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/yorgosel">linkedin.com/in/yorgosel</a></dd></div><div><dt>CV</dt><dd><a href="Yorgos_Eliopoulos_CV.pdf" download>Download CV (PDF)</a></dd></div></dl></section></div><div id="log" aria-live="polite"></div></main><form id="prompt" hidden><label for="cmd"><span class="ps" aria-hidden="true">yorgos@DevBookPro ~ %</span><span class="vh">Command</span></label><input id="cmd" type="text" placeholder="type help" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></div><script>// The page is complete without this file. It adds the working prompt.
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const form = $('#prompt'), input = $('#cmd'), log = $('#log'), session = $('#session');
+  const main = $('#main');
+  const ps = $('.ps').textContent;
+  const sections = Object.fromEntries([...document.querySelectorAll('[data-cmd]')].map((s) => [s.dataset.cmd, s.cloneNode(true)]));
+  const pdf = $('a[download]').getAttribute('href');
+  const about = {
+    about: 'Who I am', career: 'Timeline since 2001', work: 'Selected work and results',
+    experience: 'Every role', skills: 'Tools and strengths', education: 'Degrees and certification',
+    contact: 'Email and LinkedIn', pdf: 'Download the CV', theme: 'Switch colours: theme dark, theme blue, theme green', clear: 'Clear the screen', help: 'Show this list'
+  };
+  const alias = { whoami: 'about', ls: 'help', man: 'help', '?': 'help', cv: 'pdf', email: 'contact', history: 'career', cls: 'clear' };
+  const names = Object.keys(about);
+  const past = [];
+  let at = 0;
+
+  // Themes: the title bar icons and the "theme" command share setTheme.
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll('[data-set]')];
+  const themes = buttons.map((b) => b.dataset.set);
+  function setTheme(name) {
+    root.dataset.theme = themes.includes(name) ? name : 'blue';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.set === root.dataset.theme));
+    $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--bar').trim();
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => pick(b.dataset.set)));
+  function pick(name) {
+    setTheme(name);
+    try { localStorage.setItem('theme', name); } catch { /* storage is blocked: the choice lasts until the page closes */ }
+  }
+  setTheme(root.dataset.theme);
+  $('#themes').hidden = false;
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  // Portrait: a block cursor types it one character at a time. Click it to finish early.
+  const typingSeconds = 9;
+  function typePortrait(box) {
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layers = [...box.querySelectorAll('pre')];
+    const text = layers.map((p) => p.textContent.split('\n'));
+    const rows = Math.max(...text.map((t) => t.length));
+    const cols = Math.max(...text.flat().map((l) => l.length));
+    const cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (text.some((t) => (t[y]?.[x] ?? ' ') !== ' ')) cells.push([x, y]);
+    const cursor = el('span', 'cursor');
+    const clip = (v) => layers.forEach((p) => { p.style.clipPath = v; });
+    let start = 0, over = false;
+    clip('inset(0 0 100% 0)');
+    box.append(cursor);
+    const end = () => { over = true; clip(''); cursor.classList.add('done'); };
+    const frame = (now) => {
+      if (over || !box.isConnected) return;
+      start ||= now;
+      const n = Math.floor((now - start) / (typingSeconds * 1000) * cells.length);
+      if (n >= cells.length) return end();
+      const [x, y] = cells[n], w = box.clientWidth / cols, h = box.clientHeight / rows;
+      const cx = x * w, top = y * h, low = top + h;
+      clip(`polygon(0 0,100% 0,100% ${top}px,${cx}px ${top}px,${cx}px ${low}px,0 ${low}px)`);
+      cursor.style.transform = `translate(${cx}px,${top}px)`;
+      requestAnimationFrame(frame);
+    };
+    box.addEventListener('click', () => { if (!over) end(); }, { once: true });
+    const seen = new IntersectionObserver((hits) => {
+      if (!hits.some((h) => h.isIntersecting)) return;
+      seen.disconnect();
+      document.fonts.ready.then(() => requestAnimationFrame(frame));
+    }, { threshold: 0.15 });
+    seen.observe(box);
+  }
+  typePortrait($('.portrait'));
+
+  function run(raw) {
+    const typed = raw.trim();
+    const word = typed.split(/\s+/)[0].toLowerCase();
+    const name = alias[word] || word;
+    if (name === 'clear') { session.hidden = true; log.replaceChildren(); main.scrollTop = 0; scrollTo(0, 0); return; }
+
+    const out = el('section');
+    const line = el('p', 'echo');
+    line.append(el('span', 'ps', ps), ' ' + typed);
+    out.append(line);
+
+    if (sections[name]) {
+      const copy = sections[name].cloneNode(true);
+      copy.querySelector('h2').remove();
+      copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      if (name === 'career') copy.querySelectorAll('.lanes a').forEach((a) => a.replaceWith(...a.childNodes));
+      out.append(...copy.childNodes);
+    } else if (name === 'help') {
+      const list = el('dl');
+      names.forEach((n) => {
+        const row = el('div'), dt = el('dt'), b = el('button', '', n);
+        b.type = 'button';
+        b.addEventListener('click', () => run(n));
+        dt.append(b); row.append(dt, el('dd', '', about[n])); list.append(row);
+      });
+      out.append(list);
+    } else if (name === 'pdf') {
+      const a = el('a', '', pdf);
+      a.href = pdf; a.download = '';
+      const p = el('p'); p.append('Downloading ', a); out.append(p); a.click();
+    } else if (name === 'theme') {
+      const want = (typed.split(/\s+/)[1] || '').toLowerCase();
+      if (themes.includes(want)) { pick(want); out.append(el('p', '', `Theme set to ${want}.`)); }
+      else out.append(el('p', '', `Current theme: ${root.dataset.theme}. Type theme followed by ${themes.join(', ').replace(/, (\w+)$/, ' or $1')}.`));
+    } else if (typed) {
+      out.append(el('p', '', `zsh: command not found: ${typed.split(/\s+/)[0]}`), el('p', '', 'Type help to see the commands.'));
+    }
+    log.append(out);
+    typePortrait(out.querySelector('.portrait'));
+    out.scrollIntoView({ block: typed ? 'start' : 'nearest' });
+  }
+
+  // After "clear" the sections are hidden, so the menu prints the section instead.
+  document.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', (e) => {
+    if (session.hidden) { e.preventDefault(); run(a.textContent.trim()); }
+  }));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (input.value.trim()) past.push(input.value.trim());
+    at = past.length;
+    run(input.value);
+    input.value = '';
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+      input.value = past[at] || '';
+    } else if (e.key === 'Tab' && !e.shiftKey && input.value) {
+      const hits = names.filter((n) => n.startsWith(input.value.toLowerCase()));
+      if (hits.length === 1 && hits[0] !== input.value) { e.preventDefault(); input.value = hits[0]; }
+    } else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); run('clear'); }
+  });
+
+  // On larger screens the content scrolls inside the window: let the wheel work outside it, and the keyboard work straight away.
+  const framed = () => getComputedStyle(main).overflowY === 'auto';
+  addEventListener('wheel', (e) => {
+    if (framed() && !e.ctrlKey && !main.contains(e.target)) main.scrollBy({ top: e.deltaY * (e.deltaMode ? 24 : 1), behavior: 'instant' });
+  }, { passive: true });
+  if (framed() && document.activeElement === document.body) main.focus({ preventScroll: true });
+
+  const size = () => {
+    const cw = parseFloat(getComputedStyle(document.body).fontSize) * 0.602;
+    $('#title').textContent = `yorgos — zsh — ${Math.floor($('#main').clientWidth / cw)}×${Math.floor(innerHeight / (cw * 2.6))}`;
+  };
+  addEventListener('resize', size);
+  size();
+  form.hidden = false;
+})();
+</script></body></html>

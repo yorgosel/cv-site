@@ -1,0 +1,196 @@
+{
+  "name": "Yorgos Eliopoulos",
+  "title": "QA Technical Lead",
+  "headline": "I lead QA and build the test infrastructure that helps teams release with confidence.",
+  "intro": "More than 20 years in software, from web development and running a front-end team to test automation.",
+  "location": "Athens, Greece. Working remotely.",
+  "focus": "Playwright, CI performance, production monitoring, AI-assisted testing",
+  "email": "geliop@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/yorgosel",
+  "pdf": "Yorgos_Eliopoulos_CV.pdf",
+  "timeline": {
+    "from": 2000,
+    "to": 2027
+  },
+  "work": [
+    {
+      "title": "One testing standard for four front ends",
+      "text": "Perlego has four front-end codebases, each with its own E2E suite. I wrote a shared Playwright architecture standard, now proposed for all of them, and built the reference suite that shows it working.",
+      "result": "Coverage in the reference suite grew from 1 page to 5, with 81 of 81 tests passing in repeated parallel runs.",
+      "artLabel": "Pages covered went from 1 to 5",
+      "art": [
+        "before  ██           1 page",
+        "after   ██████████   5 pages"
+      ]
+    },
+    {
+      "title": "From six CI runners to two",
+      "text": "I led the pilot that moved a Cypress suite to Playwright, restoring tests that had been skipped or flaky. I then analysed 400 pull-request runs and 150 releases to find where the pipeline loses time.",
+      "result": "The migrated suite runs on 2 runners instead of 6. The analysis identified savings of about 110 runner hours a month.",
+      "artLabel": "CI runners went from 6 to 2",
+      "art": [
+        "before  ■ ■ ■ ■ ■ ■  6 runners",
+        "after   ■ ■          2 runners"
+      ]
+    },
+    {
+      "title": "A delayed release, tested in a day",
+      "text": "A major content-access release had been waiting for months. I led web QA: test plan, test data, execution and the report the release decision was based on.",
+      "result": "43 access checks plus regression and mobile web testing in one day. It shipped the next morning.",
+      "artLabel": "43 access checks in one day",
+      "art": [
+        "access  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪",
+        "        ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪  43 checks"
+      ]
+    },
+    {
+      "title": "Production checks, managed as code",
+      "text": "I run the Better Stack health checks that watch Perlego from the EU and US. I moved them out of a web console and into a repository, deployed through CI.",
+      "result": "Every check is versioned, and the same code runs in both regions.",
+      "artLabel": "One repository deploys through CI to checks in the EU and the US",
+      "art": [
+        "repository ──▶ CI ──┬──▶ EU checks",
+        "                    └──▶ US checks"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "perlego",
+      "company": "Perlego",
+      "title": "QA Technical Lead",
+      "place": "Remote",
+      "dates": "June 2021 to present",
+      "start": 2021.45,
+      "end": 2027,
+      "kind": "quality",
+      "points": [
+        "Lead web QA for major releases, from test plan to release report.",
+        "Wrote the Playwright E2E architecture standard and built its reference suite.",
+        "Planned and ran end-to-end QA for the OverDrive partner integration, across 30 scenarios.",
+        "Test SSO, LMS and B2B sign-up flows.",
+        "Ran automated checks across 1.1 million books, and later turned a backlog of 1,400+ book issues into a prioritised queue using an AI triage agent.",
+        "Design QA agents that turn tickets into test plans and E2E tests, with human approval of every agent fix."
+      ]
+    },
+    {
+      "id": "payever",
+      "company": "Payever",
+      "title": "Quality Assurance Software Engineer",
+      "place": "Hamburg, Germany (remote)",
+      "dates": "May 2020 to June 2021",
+      "start": 2020.37,
+      "end": 2021.45,
+      "kind": "quality",
+      "points": [
+        "Developed automated tests in Node.js, TypeScript, Mocha, Chai and Selenium, delivering code daily to the CI/CD pipeline.",
+        "Maintained the application's core E2E test modules."
+      ]
+    },
+    {
+      "id": "freelance-athens",
+      "company": "Freelance",
+      "title": "Software and Systems Engineer",
+      "place": "Athens, Greece (remote)",
+      "dates": "May 2017 to May 2020",
+      "start": 2017.37,
+      "end": 2020.37,
+      "kind": "software",
+      "points": [
+        "Developed websites and mobile apps.",
+        "Maintained server farms and medium-sized infrastructure projects."
+      ]
+    },
+    {
+      "id": "zulutrade",
+      "company": "ZuluTrade",
+      "title": "Web Director",
+      "place": "Athens, Greece",
+      "dates": "May 2009 to May 2017",
+      "start": 2009.37,
+      "end": 2017.37,
+      "kind": "software",
+      "points": [
+        "Built and managed the front-end team for a forex trading platform.",
+        "Worked across a Microsoft and open-source stack: .NET, MySQL, Java APIs and nginx."
+      ]
+    },
+    {
+      "id": "proton",
+      "company": "Proton Bank",
+      "title": "Senior Web Developer",
+      "place": "Athens, Greece",
+      "dates": "May 2006 to January 2009",
+      "start": 2006.37,
+      "end": 2009.08,
+      "kind": "software",
+      "points": [
+        "Developed an operational and reporting web application linking SQL Server and .NET with the AS/400 core banking system."
+      ]
+    },
+    {
+      "id": "omega",
+      "company": "Omega Bank",
+      "title": "Lead Web Developer",
+      "place": "Athens, Greece",
+      "dates": "January 2003 to May 2006",
+      "start": 2003,
+      "end": 2006.37,
+      "kind": "software",
+      "points": [
+        "Led a small team of web developers building interfaces and APIs between the IBM mainframe banking application and .NET front-desk apps."
+      ]
+    },
+    {
+      "id": "yr-amsterdam",
+      "company": "Y&R Amsterdam",
+      "title": "Web Developer",
+      "place": "Amsterdam, Netherlands",
+      "dates": "January 2001 to September 2002",
+      "start": 2001,
+      "end": 2002.75,
+      "kind": "software",
+      "points": [
+        "Built Ericsson's partner web application, with a full product catalogue, search engine and media storage for sales and marketing."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Test automation",
+      "items": "Playwright, Selenium WebDriver, WebdriverIO, Cypress, Mocha, Chai, BDD, API testing"
+    },
+    {
+      "name": "CI and monitoring",
+      "items": "CI/CD pipelines, GitHub Actions, Bitrise, AWS, Better Stack, Sentry, monitoring as code, E2E failure reporting, CI performance analysis"
+    },
+    {
+      "name": "Languages and data",
+      "items": "TypeScript, JavaScript, Node.js, C#, .NET, SQL, SQL Server, MySQL, REST"
+    },
+    {
+      "name": "AI-assisted QA",
+      "items": "Tembo, Claude Code, Playwright agents, MCP servers, agent skills, test-healing agents, AI bug triage, agent guardrails and evaluation"
+    },
+    {
+      "name": "Leadership",
+      "items": "QA strategy, test standards, release QA, team management, cross-team coordination, data-led prioritisation, stakeholder reporting, root-cause analysis",
+      "initiatives": "Playwright E2E standard, Cypress to Playwright pilot, QA agents with human approval, weekly E2E failure report, production monitoring as code, CI time and cost review, book issue triage at scale, AI incident triage proposal"
+    }
+  ],
+  "education": [
+    {
+      "name": "MSc Data Communications",
+      "detail": "Brunel University, UK, 2007 to 2008, Distinction"
+    },
+    {
+      "name": "Microsoft Certified Systems Engineer",
+      "detail": "Microsoft, 2000"
+    },
+    {
+      "name": "BSc Computer Science",
+      "detail": "University of Bradford, UK, 1995"
+    }
+  ],
+  "prompt": "yorgos@DevBookPro ~ %"
+}
