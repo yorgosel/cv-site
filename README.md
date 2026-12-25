@@ -25,7 +25,7 @@ The icons at the top right switch between Dark, Blue and Green. `theme dark`, `t
 | Commands | `src/scripts/terminal.js` |
 | Page structure | `src/pages/index.astro` |
 
-The portrait is in `src/data/art.json`: `portrait` is the face and `portraitBackground` is the slashes around it. Two other versions are saved beside it: `art-no-frame.json` (head only) and `art-round-frame.json` (gold ring with a filled background). To use one, copy it over `art.json` and rebuild. A block cursor types it in; change `typingSeconds` in `src/scripts/terminal.js` to make it faster or slower. Visitors can click it to finish early, and it appears at once for anyone whose system asks for reduced motion.
+The portrait is in `src/data/art.json`: `portrait` is the face and `portraitBackground` is the slashes around it. Three other versions are saved beside it: `art-original.json` (the first portrait), `art-no-frame.json` (head only) and `art-round-frame.json` (gold ring with a filled background). To use one, copy it over `art.json` and rebuild. A block cursor types it in; change `typingSeconds` in `src/scripts/terminal.js` to make it faster or slower. Visitors can click it to finish early, and it appears at once for anyone whose system asks for reduced motion.
 
 To remove the portrait, delete the `<div class="portrait">` block in `src/pages/index.astro`.
 
